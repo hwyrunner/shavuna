@@ -1,5 +1,5 @@
 fastapi>=0.110
-uvicorn[standard]>=0.29
+uvicorn[standard]>=0.58.0
 twilio>=9.0
 python-multipart>=0.0.9
 httpx>=0.27
