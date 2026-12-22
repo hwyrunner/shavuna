@@ -646,8 +646,12 @@ def test_followup_sweep_skip_does_not_stop_batch(monkeypatch):
             return super().get(key, default)
 
     # TCPA lock: follow-up needs recorded written consent.
-    main._consent.record_consent("+15550005555", main.FOLLOWUP_SCOPE, "test: signed form")
-    main._consent.record_consent("+15550006666", main.FOLLOWUP_SCOPE, "test: signed form")
+    main._consent.record_consent(
+        "+15550005555", main.FOLLOWUP_SCOPE, "test: signed form"
+    )
+    main._consent.record_consent(
+        "+15550006666", main.FOLLOWUP_SCOPE, "test: signed form"
+    )
     now = main.time.time()
     monkeypatch.setattr(
         main,

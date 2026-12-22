@@ -326,8 +326,12 @@ def test_followup_sweep_respects_cancel_mid_batch(monkeypatch):
 
     monkeypatch.setattr(main, "_send_sms", fake)
     # TCPA lock: follow-up needs recorded written consent.
-    main._consent.record_consent("+15550100191", main.FOLLOWUP_SCOPE, "test: signed form")
-    main._consent.record_consent("+15550100192", main.FOLLOWUP_SCOPE, "test: signed form")
+    main._consent.record_consent(
+        "+15550100191", main.FOLLOWUP_SCOPE, "test: signed form"
+    )
+    main._consent.record_consent(
+        "+15550100192", main.FOLLOWUP_SCOPE, "test: signed form"
+    )
     main._followups["+15550100191"] = 0
     main._followups["+15550100192"] = 0
     main._followup_sweep()

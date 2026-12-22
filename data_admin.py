@@ -33,7 +33,9 @@ def connect(env=None):
         return psycopg.connect(dsn), "%s"
     path = (env.get("CONSENT_DB_PATH") or "").strip()
     if not path:
-        raise SystemExit("no durable consent store: set DATABASE_URL or CONSENT_DB_PATH")
+        raise SystemExit(
+            "no durable consent store: set DATABASE_URL or CONSENT_DB_PATH"
+        )
     return sqlite3.connect(path), "?"
 
 
@@ -42,21 +44,23 @@ def _rows(cur):
     return [dict(zip(cols, r, strict=True)) for r in cur.fetchall()]
 
 
+# S608: {ph} is only ever the DB-API placeholder ("?" or "%s") returned
+# by connect() — never data. The phone value is always a bound parameter.
 def export_customer(conn, ph, phone):
+    q_outs = f"SELECT * FROM consent_opt_outs WHERE phone = {ph}"  # noqa: S608
+    q_cons = f"SELECT * FROM consent_records WHERE phone = {ph}"  # noqa: S608
     return {
         "phone": phone,
-        "opt_outs": _rows(conn.execute(
-            f"SELECT * FROM consent_opt_outs WHERE phone = {ph}", (phone,))),
-        "consents": _rows(conn.execute(
-            f"SELECT * FROM consent_records WHERE phone = {ph}", (phone,))),
+        "opt_outs": _rows(conn.execute(q_outs, (phone,))),
+        "consents": _rows(conn.execute(q_cons, (phone,))),
     }
 
 
 def delete_customer(conn, ph, phone):
-    cur = conn.execute(f"DELETE FROM consent_records WHERE phone = {ph}", (phone,))
-    kept = conn.execute(
-        f"SELECT COUNT(*) FROM consent_opt_outs WHERE phone = {ph}", (phone,)
-    ).fetchone()[0]
+    q_del = f"DELETE FROM consent_records WHERE phone = {ph}"  # noqa: S608
+    q_kept = f"SELECT COUNT(*) FROM consent_opt_outs WHERE phone = {ph}"  # noqa: S608
+    cur = conn.execute(q_del, (phone,))
+    kept = conn.execute(q_kept, (phone,)).fetchone()[0]
     conn.commit()
     return {"consents_deleted": cur.rowcount, "stop_suppression_kept": kept}
 
@@ -69,8 +73,11 @@ def main(argv=None):
     conn, ph = connect()
     try:
         fn = export_customer if args.command == "export" else delete_customer
-        print(json.dumps(fn(conn, ph, args.phone_e164),
-                         ensure_ascii=False, indent=2, default=str))
+        print(
+            json.dumps(
+                fn(conn, ph, args.phone_e164), ensure_ascii=False, indent=2, default=str
+            )
+        )
     finally:
         conn.close()
     return 0

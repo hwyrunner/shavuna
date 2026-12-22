@@ -556,8 +556,12 @@ def test_followup_sweep_survives_false_send_and_serves_next(monkeypatch):
 
     monkeypatch.setattr(main, "_send_sms", false_for_first)
     # TCPA lock: follow-up needs recorded written consent.
-    main._consent.record_consent("+15550003333", main.FOLLOWUP_SCOPE, "test: signed form")
-    main._consent.record_consent("+15550004444", main.FOLLOWUP_SCOPE, "test: signed form")
+    main._consent.record_consent(
+        "+15550003333", main.FOLLOWUP_SCOPE, "test: signed form"
+    )
+    main._consent.record_consent(
+        "+15550004444", main.FOLLOWUP_SCOPE, "test: signed form"
+    )
     now = time.time()
     main._followups["+15550003333"] = now - 1
     main._followups["+15550004444"] = now - 1

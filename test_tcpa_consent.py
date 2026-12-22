@@ -19,7 +19,12 @@ for _k, _v in {
     "REQUIRE_SIGNATURE": "1",
 }.items():
     os.environ[_k] = _v
-for _k in ("FOLLOWUP_ENABLED", "DATABASE_URL", "CONSENT_DB_PATH", "REQUIRE_DURABLE_CONSENT"):
+for _k in (
+    "FOLLOWUP_ENABLED",
+    "DATABASE_URL",
+    "CONSENT_DB_PATH",
+    "REQUIRE_DURABLE_CONSENT",
+):
     os.environ.pop(_k, None)
 
 import pytest  # noqa: E402
@@ -51,18 +56,25 @@ def sent(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def clean_state():
-    main._hits.clear(); main._seen_sids.clear()
-    main._followups.clear(); main._opted_out.clear()
+    main._hits.clear()
+    main._seen_sids.clear()
+    main._followups.clear()
+    main._opted_out.clear()
     yield
-    main._hits.clear(); main._seen_sids.clear()
-    main._followups.clear(); main._opted_out.clear()
+    main._hits.clear()
+    main._seen_sids.clear()
+    main._followups.clear()
+    main._opted_out.clear()
 
 
 def post(path, params):
-    return client.post(path, data=params, headers={"X-Twilio-Signature": signed(path, params)})
+    return client.post(
+        path, data=params, headers={"X-Twilio-Signature": signed(path, params)}
+    )
 
 
 # --- Store contract (both local backends) ------------------------------------
+
 
 @pytest.fixture(params=["memory", "sqlite"])
 def store(request, tmp_path):
@@ -89,8 +101,12 @@ def test_record_carries_who_when_what_source(store):
     rec = store.get_record(CALLER)
     assert rec["phone"] == CALLER and rec["opted_out"] is False
     assert rec["consents"] == [
-        {"scope": FOLLOWUP_SCOPE, "at": 123.0, "source": "signed estimate",
-         "evidence": "est-7"}
+        {
+            "scope": FOLLOWUP_SCOPE,
+            "at": 123.0,
+            "source": "signed estimate",
+            "evidence": "est-7",
+        }
     ]
 
 
@@ -106,9 +122,12 @@ def test_sqlite_survives_new_instance_but_is_not_called_durable(tmp_path):
 
 # --- main.py integration -------------------------------------------------------
 
+
 def test_stop_survives_restart_cache_wipe(sent):
-    post("/sms", {"From": CALLER, "To": "+15551234567", "Body": "STOP",
-                  "MessageSid": "SMtcpa1"})
+    post(
+        "/sms",
+        {"From": CALLER, "To": "+15551234567", "Body": "STOP", "MessageSid": "SMtcpa1"},
+    )
     main._opted_out.clear()  # simulate the Render restart that used to forget
     main._hits.clear()
     sent.clear()
@@ -130,9 +149,15 @@ def test_followup_sweep_refuses_entry_without_consent(sent):
 
 
 def test_owner_consent_command_records_evidence(sent):
-    post("/sms", {"From": OWNER, "To": "+15551234567",
-                  "Body": f"CONSENT {CALLER} web form checkbox",
-                  "MessageSid": "SMtcpa2"})
+    post(
+        "/sms",
+        {
+            "From": OWNER,
+            "To": "+15551234567",
+            "Body": f"CONSENT {CALLER} web form checkbox",
+            "MessageSid": "SMtcpa2",
+        },
+    )
     rec = main._consent.get_record(CALLER)
     assert rec["consents"][0]["scope"] == FOLLOWUP_SCOPE
     assert "web form" in rec["consents"][0]["source"]
@@ -142,8 +167,15 @@ def test_owner_consent_command_records_evidence(sent):
 
 def test_owner_consent_command_refused_for_opted_out(sent):
     main._record_opt_out(CALLER)
-    post("/sms", {"From": OWNER, "To": "+15551234567",
-                  "Body": f"CONSENT {CALLER} web form", "MessageSid": "SMtcpa3"})
+    post(
+        "/sms",
+        {
+            "From": OWNER,
+            "To": "+15551234567",
+            "Body": f"CONSENT {CALLER} web form",
+            "MessageSid": "SMtcpa3",
+        },
+    )
     assert not main._consent.has_consent(CALLER, FOLLOWUP_SCOPE)
     assert any("NOT recorded" in b for _, b in sent)
 
@@ -158,6 +190,7 @@ def test_health_reports_store_honestly():
 
 # --- Startup gates (real subprocess, real import) -----------------------------
 
+
 def _import_main(extra_env):
     env = dict(os.environ)
     env.update(extra_env)
@@ -165,7 +198,10 @@ def _import_main(extra_env):
     return subprocess.run(
         [sys.executable, "-c", "import main"],
         cwd=os.path.dirname(os.path.abspath(__file__)),
-        env=env, capture_output=True, text=True, timeout=60,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
     )
 
 
@@ -194,14 +230,21 @@ def test_dormant_without_twilio_token_starts_but_sends_nothing():
         "print(json.dumps({'root': c.get('/').json(),"
         " 'health': c.get('/health').json(),"
         " 'voice': c.post('/voice', data={'From': '+15550100777'}).status_code,"
-        " 'sms': c.post('/sms', data={'From': '+15550100777', 'Body': 'hi'}).status_code,"
+        " 'sms': c.post('/sms', data={'From': '+15550100777', 'Body': 'hi'})"
+        ".status_code,"
         " 'send': main._send_sms('+15550100777', 'x')}))"
     )
-    r = subprocess.run([sys.executable, "-c", code],
-                       cwd=os.path.dirname(os.path.abspath(__file__)),
-                       env=env, capture_output=True, text=True, timeout=60)
+    r = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=os.path.dirname(os.path.abspath(__file__)),
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
     assert r.returncode == 0, r.stderr
     import json as _json
+
     out = _json.loads(r.stdout.strip().splitlines()[-1])
     assert out["root"] == {"ok": False, "dormant": True}
     assert out["health"]["dormant"] is True

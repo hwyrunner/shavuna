@@ -188,7 +188,9 @@ def test_owner_unformatted_message_dropped(sent):
 def test_stop_forwarded_but_no_ack_and_cancels_followup(sent, monkeypatch):
     monkeypatch.setattr(main, "FOLLOWUP_ENABLED", True)
     # TCPA lock: follow-up needs recorded written consent.
-    main._consent.record_consent("+15550100196", main.FOLLOWUP_SCOPE, "test: signed form")
+    main._consent.record_consent(
+        "+15550100196", main.FOLLOWUP_SCOPE, "test: signed form"
+    )
     # arm a follow-up via a real missed call first
     post_voice({"From": "+15550100196", "CallSid": "CAA4", "To": "+15551234567"})
     assert "+15550100196" in main._followups
@@ -259,7 +261,9 @@ def test_followup_sweep_sends_exactly_once(sent, monkeypatch):
     monkeypatch.setattr(main, "FOLLOWUP_ENABLED", True)
     monkeypatch.setattr(main, "FOLLOWUP_DELAY_SECONDS", 3600)
     # TCPA lock: follow-up needs recorded written consent.
-    main._consent.record_consent("+15550100199", main.FOLLOWUP_SCOPE, "test: signed form")
+    main._consent.record_consent(
+        "+15550100199", main.FOLLOWUP_SCOPE, "test: signed form"
+    )
     post_voice({"From": "+15550100199", "CallSid": "CAA10", "To": "+15551234567"})
     assert "+15550100199" in main._followups
     sent.clear()
@@ -276,7 +280,9 @@ def test_followup_sweep_sends_exactly_once(sent, monkeypatch):
 def test_followup_cancelled_by_normal_reply(sent, monkeypatch):
     monkeypatch.setattr(main, "FOLLOWUP_ENABLED", True)
     # TCPA lock: follow-up needs recorded written consent.
-    main._consent.record_consent("+15550100199", main.FOLLOWUP_SCOPE, "test: signed form")
+    main._consent.record_consent(
+        "+15550100199", main.FOLLOWUP_SCOPE, "test: signed form"
+    )
     post_voice({"From": "+15550100199", "CallSid": "CAA11", "To": "+15551234567"})
     assert "+15550100199" in main._followups
     post_sms(

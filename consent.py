@@ -167,7 +167,9 @@ class MemoryConsentStore(ConsentStore):
                 "opt_out_at": out.get("at"),
                 "opt_out_source": out.get("source"),
                 "consents": [
-                    dict(v) for (p, _), v in sorted(self._consents.items()) if p == phone
+                    dict(v)
+                    for (p, _), v in sorted(self._consents.items())
+                    if p == phone
                 ],
             }
 
@@ -216,11 +218,15 @@ class _SQLConsentStore(ConsentStore):
                 ),
                 (phone, time.time(), source),
             )
-            conn.execute(self._q("DELETE FROM consent_records WHERE phone = ?"), (phone,))
+            conn.execute(
+                self._q("DELETE FROM consent_records WHERE phone = ?"), (phone,)
+            )
 
     def record_opt_in(self, phone, source="sms-keyword"):
         with self._lock, self._connect() as conn:
-            conn.execute(self._q("DELETE FROM consent_opt_outs WHERE phone = ?"), (phone,))
+            conn.execute(
+                self._q("DELETE FROM consent_opt_outs WHERE phone = ?"), (phone,)
+            )
 
     def is_opted_out(self, phone):
         with self._lock, self._connect() as conn:
@@ -242,7 +248,13 @@ class _SQLConsentStore(ConsentStore):
                     " ON CONFLICT(phone, scope) DO UPDATE SET at = excluded.at,"
                     " source = excluded.source, evidence = excluded.evidence"
                 ),
-                (phone, scope, float(at if at is not None else time.time()), source, evidence),
+                (
+                    phone,
+                    scope,
+                    float(at if at is not None else time.time()),
+                    source,
+                    evidence,
+                ),
             )
             return True
 

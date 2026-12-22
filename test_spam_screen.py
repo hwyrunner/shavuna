@@ -162,8 +162,10 @@ def test_global_cap_alerts_owner_exactly_once(sent, monkeypatch):
 
 def test_inbound_sms_robot_capped_but_stop_still_recorded(sent):
     for i in range(30):
-        post("/sms", {"From": REAL, "To": SELF, "Body": f"spam {i}",
-                      "MessageSid": f"SMSP{i}"})
+        post(
+            "/sms",
+            {"From": REAL, "To": SELF, "Body": f"spam {i}", "MessageSid": f"SMSP{i}"},
+        )
     forwards = [b for t, b in sent if t == OWNER]
     assert len(forwards) == main.FORWARD_LIMIT[0]  # 20, not 30, not unbounded
     post("/sms", {"From": REAL, "To": SELF, "Body": "STOP", "MessageSid": "SMSPX"})
