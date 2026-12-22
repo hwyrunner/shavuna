@@ -1,0 +1,37 @@
+# Local one-step start:  docker compose up --build
+#
+# Copy .env.example to .env first and fill in your own values
+# (Twilio credentials, numbers, business profile). The Postgres
+# service below provides the durable consent / opt-out store, so
+# DATABASE_URL and REQUIRE_DURABLE_CONSENT are set for the app
+# container here and do not need to be repeated in .env.
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://shavuna:shavuna@db:5432/shavuna
+      REQUIRE_DURABLE_CONSENT: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shavuna
+      POSTGRES_PASSWORD: shavuna
+      POSTGRES_DB: shavuna
+    volumes:
+      - shavuna-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shavuna -d shavuna"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  shavuna-db:

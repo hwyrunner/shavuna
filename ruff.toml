@@ -1,0 +1,17 @@
+# Ruff configuration — lint + format for the whole project.
+# Security rules (S, from Bandit's rule set) are part of the default
+# selection on purpose: this service takes webhooks from the internet.
+target-version = "py312"
+line-length = 88
+
+[lint]
+select = ["E", "F", "W", "S", "SIM", "UP", "B"]
+
+[lint.per-file-ignores]
+# pytest tests are assert-based by design; S101 is noise there. The
+# other four are test-harness realities, not product code: dummy
+# tokens in env fixtures (S106), subprocess runs of THIS project with
+# literal code strings (S603), a seeded RNG for fuzz storms (S311),
+# and ElementTree parsing of our OWN generated TwiML (S314).
+# main.py gets the full security rule set with zero exceptions.
+"test_*.py" = ["S101", "S106", "S603", "S311", "S314"]

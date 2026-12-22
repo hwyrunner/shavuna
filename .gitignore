@@ -1,0 +1,22 @@
+# Secrets & local config — NEVER commit
+.env
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Runtime state (the service keeps state in memory; any local
+# state/log files from experiments stay out of the repo)
+*.log
+*.db
+state/
+
+# Tooling caches
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+.mypy_cache/
